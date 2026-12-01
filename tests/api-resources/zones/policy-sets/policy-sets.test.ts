@@ -1,6 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import KeycardAPI from '@keycardai/api';
+import type { PolicySetWithBinding } from '@keycardai/api/resources/zones/policy-sets';
 
 const client = new KeycardAPI({
   apiKey: 'My API Key',
@@ -19,6 +20,7 @@ describe('resource policySets', () => {
     expect(response).not.toBeInstanceOf(Response);
     const dataAndResponse = await responsePromise.withResponse();
     expect(dataAndResponse.data).toBe(response);
+    expect<PolicySetWithBinding.Binding | undefined>(response.binding).toBe(dataAndResponse.data.binding);
     expect(dataAndResponse.response).toBe(rawResponse);
   });
 

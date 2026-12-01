@@ -635,6 +635,8 @@ export interface PolicySetWithBinding extends PolicySet {
 }
 
 export namespace PolicySetWithBinding {
+  export type Binding = PolicyBindingsAPI.PolicySetBinding;
+
   export interface Change {
     /**
      * `repinned`: an explicit `policy_version_id` replaced a different version the set
