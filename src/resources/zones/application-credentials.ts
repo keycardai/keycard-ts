@@ -315,8 +315,10 @@ export declare namespace ApplicationCredentialCreateParams {
     subject?: string;
 
     /**
-     * Credential behavior version. Immutable. Defaults to 1 when omitted. A version 2
-     * credential's identifier is its ID, which the workload sends as client_id.
+     * Credential behavior version. Immutable. Version 1 is deprecated, as is omitting
+     * this field, which defaults to version 1. Explicitly set version to 2 for new
+     * credentials. A version 2 credential's identifier is its ID, which the workload
+     * sends as client_id.
      */
     version?: 1 | 2;
   }
