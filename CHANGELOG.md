@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.1](https://github.com/keycardai/keycard-ts/compare/v0.26.0...v0.26.1) (2026-12-03)
+
+
+### Chores
+
+* **deps:** resolve critical/high Dependabot alerts via lockfile refresh ([#56](https://github.com/keycardai/keycard-ts/issues/56)) ([a94a4e5](https://github.com/keycardai/keycard-ts/commit/a94a4e5f07712617f707736f41b3375d54d33bee))
+
 ## [0.26.0](https://github.com/keycardai/keycard-ts/compare/v0.25.0...v0.26.0) (2026-12-01)
 
 
