@@ -245,6 +245,11 @@ export namespace Provider {
       token_endpoint?: string | null;
 
       /**
+       * Client authentication methods supported by the token endpoint.
+       */
+      token_endpoint_auth_methods_supported?: Array<string>;
+
+      /**
        * Dot-separated path to the access token in the token response body. Defaults to
        * "access_token". Slack v2 uses "authed_user.access_token".
        */
@@ -545,6 +550,19 @@ export namespace ProviderCreateParams {
       token_endpoint?: string;
 
       /**
+       * Client authentication methods supported by the token endpoint.
+       */
+      token_endpoint_auth_methods_supported?: Array<
+        | 'none'
+        | 'client_secret_post'
+        | 'client_secret_basic'
+        | 'client_secret_jwt'
+        | 'private_key_jwt'
+        | 'tls_client_auth'
+        | 'self_signed_tls_client_auth'
+      >;
+
+      /**
        * Dot-separated path to the access token in the token response body. Defaults to
        * "access_token". Slack v2 uses "authed_user.access_token".
        */
@@ -757,6 +775,19 @@ export namespace ProviderUpdateParams {
       scopes_supported?: Array<string> | null;
 
       token_endpoint?: string | null;
+
+      /**
+       * Client authentication methods supported by the token endpoint.
+       */
+      token_endpoint_auth_methods_supported?: Array<
+        | 'none'
+        | 'client_secret_post'
+        | 'client_secret_basic'
+        | 'client_secret_jwt'
+        | 'private_key_jwt'
+        | 'tls_client_auth'
+        | 'self_signed_tls_client_auth'
+      > | null;
 
       /**
        * Dot-separated path to the access token in the token response body. Defaults to

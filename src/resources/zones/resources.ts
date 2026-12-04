@@ -140,6 +140,17 @@ export interface ResourceCreateParams {
   credential_lifetime_seconds?: number;
 
   /**
+   * How the resource's API takes a vault credential that cannot go out as `Bearer`
+   * or `Basic`. `type` is `keycard-api-key` for an API key or `keycard-password` for
+   * a username and password. Token exchange reads it only when the resource's
+   * credential provider has type `keycard-vault`. Without it, the credential
+   * provider or the vault secret's type decides the token type.
+   */
+  credential_placement?:
+    | ResourceCreateParams.IamResourceAPIKeyPlacement
+    | ResourceCreateParams.IamResourcePasswordPlacement;
+
+  /**
    * ID of the credential provider to associate with the resource
    */
   credential_provider_id?: string;
@@ -166,6 +177,122 @@ export interface ResourceCreateParams {
    * Scopes supported by the resource
    */
   scopes?: Array<string>;
+}
+
+export namespace ResourceCreateParams {
+  /**
+   * How a client presents an API key. Token exchange returns it as `method` with the
+   * `Keycard-API-Key` token type, and leaves out `type`. A request with any other
+   * member fails with a 400.
+   */
+  export interface IamResourceAPIKeyPlacement {
+    /**
+     * Where the client presents the key. `header`, `query` and `cookie` send it under
+     * `name`. `scheme` sends `Authorization: <name> <key>`. `query` is a last resort,
+     * because URLs end up in logs.
+     */
+    in: 'header' | 'query' | 'cookie' | 'scheme';
+
+    /**
+     * The name of the header, query parameter, cookie or authentication scheme, as an
+     * RFC 9110 `token` (§5.6.2): letters, digits and the symbols ! # $ % & ' \* + - .
+     * ^ \_ | ~ and the backtick. Header names (RFC 9110 §5.1), authentication schemes
+     * (§11.1) and cookie names (RFC 6265 §4.1.1) are tokens by definition. A query
+     * parameter name has no grammar of its own (RFC 3986 §3.4), so IAM holds it to the
+     * same set. Clients percent-encode it like any query parameter name. With
+     * `in: header`, it cannot be a header the client or a proxy sets itself: a
+     * forbidden request header of the Fetch standard, such as `Host`,
+     * `Content-Length`, `Cookie` or `Origin`, or a name starting `Proxy-` or `Sec-`,
+     * nor `Forwarded` or a name starting `X-Forwarded-`. Names match in any case.
+     */
+    name: string;
+
+    /**
+     * Token exchange issues the key as `Keycard-API-Key`.
+     */
+    type: 'keycard-api-key';
+
+    /**
+     * Only with `in: scheme`: the parameter that holds the key, sent as
+     * `Authorization: <name> <scheme_parameter>=<key>`. An authentication parameter
+     * name, so an RFC 9110 `token` (§11.2).
+     */
+    scheme_parameter?: string;
+  }
+
+  /**
+   * How a client presents each value of a username and password, such as a client ID
+   * and secret. Token exchange returns it as `method` with the `Keycard-Password`
+   * token type, and leaves out `type`. The two values must not share an `in` and a
+   * `name`, ignoring case in `name`. A request with any other member fails with
+   * a 400.
+   */
+  export interface IamResourcePasswordPlacement {
+    /**
+     * Where a client presents one value of a username and password. A request with any
+     * other member fails with a 400.
+     */
+    password: IamResourcePasswordPlacement.Password;
+
+    /**
+     * Token exchange issues the username and password as `Keycard-Password`.
+     */
+    type: 'keycard-password';
+
+    /**
+     * Where a client presents one value of a username and password. A request with any
+     * other member fails with a 400.
+     */
+    username: IamResourcePasswordPlacement.Username;
+  }
+
+  export namespace IamResourcePasswordPlacement {
+    /**
+     * Where a client presents one value of a username and password. A request with any
+     * other member fails with a 400.
+     */
+    export interface Password {
+      /**
+       * Where the client presents the value.
+       */
+      in: 'header' | 'query';
+
+      /**
+       * The name of the header or query parameter, as an RFC 9110 `token` (§5.6.2).
+       * Header names are tokens by definition (§5.1). A query parameter name has no
+       * grammar of its own (RFC 3986 §3.4), so IAM holds it to the same set. Clients
+       * percent-encode it like any query parameter name. With `in: header`, it cannot be
+       * a header the client or a proxy sets itself: a forbidden request header of the
+       * Fetch standard, such as `Host`, `Content-Length`, `Cookie` or `Origin`, or a
+       * name starting `Proxy-` or `Sec-`, nor `Forwarded` or a name starting
+       * `X-Forwarded-`. Names match in any case.
+       */
+      name: string;
+    }
+
+    /**
+     * Where a client presents one value of a username and password. A request with any
+     * other member fails with a 400.
+     */
+    export interface Username {
+      /**
+       * Where the client presents the value.
+       */
+      in: 'header' | 'query';
+
+      /**
+       * The name of the header or query parameter, as an RFC 9110 `token` (§5.6.2).
+       * Header names are tokens by definition (§5.1). A query parameter name has no
+       * grammar of its own (RFC 3986 §3.4), so IAM holds it to the same set. Clients
+       * percent-encode it like any query parameter name. With `in: header`, it cannot be
+       * a header the client or a proxy sets itself: a forbidden request header of the
+       * Fetch standard, such as `Host`, `Content-Length`, `Cookie` or `Origin`, or a
+       * name starting `Proxy-` or `Sec-`, nor `Forwarded` or a name starting
+       * `X-Forwarded-`. Names match in any case.
+       */
+      name: string;
+    }
+  }
 }
 
 export interface ResourceRetrieveParams {
@@ -206,6 +333,18 @@ export interface ResourceUpdateParams {
   credential_lifetime_seconds?: number | null;
 
   /**
+   * Body param: How the resource's API takes a vault credential that cannot go out
+   * as `Bearer` or `Basic`. `type` is `keycard-api-key` for an API key or
+   * `keycard-password` for a username and password. Token exchange reads it only
+   * when the resource's credential provider has type `keycard-vault`. Without it,
+   * the credential provider or the vault secret's type decides the token type.
+   */
+  credential_placement?:
+    | ResourceUpdateParams.IamResourceAPIKeyPlacement
+    | ResourceUpdateParams.IamResourcePasswordPlacement
+    | null;
+
+  /**
    * Body param: ID of the credential provider to associate with the resource (set to
    * null to unset)
    */
@@ -244,6 +383,122 @@ export interface ResourceUpdateParams {
    * Body param: Scopes supported by the resource (set to null to unset)
    */
   scopes?: Array<string> | null;
+}
+
+export namespace ResourceUpdateParams {
+  /**
+   * How a client presents an API key. Token exchange returns it as `method` with the
+   * `Keycard-API-Key` token type, and leaves out `type`. A request with any other
+   * member fails with a 400.
+   */
+  export interface IamResourceAPIKeyPlacement {
+    /**
+     * Where the client presents the key. `header`, `query` and `cookie` send it under
+     * `name`. `scheme` sends `Authorization: <name> <key>`. `query` is a last resort,
+     * because URLs end up in logs.
+     */
+    in: 'header' | 'query' | 'cookie' | 'scheme';
+
+    /**
+     * The name of the header, query parameter, cookie or authentication scheme, as an
+     * RFC 9110 `token` (§5.6.2): letters, digits and the symbols ! # $ % & ' \* + - .
+     * ^ \_ | ~ and the backtick. Header names (RFC 9110 §5.1), authentication schemes
+     * (§11.1) and cookie names (RFC 6265 §4.1.1) are tokens by definition. A query
+     * parameter name has no grammar of its own (RFC 3986 §3.4), so IAM holds it to the
+     * same set. Clients percent-encode it like any query parameter name. With
+     * `in: header`, it cannot be a header the client or a proxy sets itself: a
+     * forbidden request header of the Fetch standard, such as `Host`,
+     * `Content-Length`, `Cookie` or `Origin`, or a name starting `Proxy-` or `Sec-`,
+     * nor `Forwarded` or a name starting `X-Forwarded-`. Names match in any case.
+     */
+    name: string;
+
+    /**
+     * Token exchange issues the key as `Keycard-API-Key`.
+     */
+    type: 'keycard-api-key';
+
+    /**
+     * Only with `in: scheme`: the parameter that holds the key, sent as
+     * `Authorization: <name> <scheme_parameter>=<key>`. An authentication parameter
+     * name, so an RFC 9110 `token` (§11.2).
+     */
+    scheme_parameter?: string;
+  }
+
+  /**
+   * How a client presents each value of a username and password, such as a client ID
+   * and secret. Token exchange returns it as `method` with the `Keycard-Password`
+   * token type, and leaves out `type`. The two values must not share an `in` and a
+   * `name`, ignoring case in `name`. A request with any other member fails with
+   * a 400.
+   */
+  export interface IamResourcePasswordPlacement {
+    /**
+     * Where a client presents one value of a username and password. A request with any
+     * other member fails with a 400.
+     */
+    password: IamResourcePasswordPlacement.Password;
+
+    /**
+     * Token exchange issues the username and password as `Keycard-Password`.
+     */
+    type: 'keycard-password';
+
+    /**
+     * Where a client presents one value of a username and password. A request with any
+     * other member fails with a 400.
+     */
+    username: IamResourcePasswordPlacement.Username;
+  }
+
+  export namespace IamResourcePasswordPlacement {
+    /**
+     * Where a client presents one value of a username and password. A request with any
+     * other member fails with a 400.
+     */
+    export interface Password {
+      /**
+       * Where the client presents the value.
+       */
+      in: 'header' | 'query';
+
+      /**
+       * The name of the header or query parameter, as an RFC 9110 `token` (§5.6.2).
+       * Header names are tokens by definition (§5.1). A query parameter name has no
+       * grammar of its own (RFC 3986 §3.4), so IAM holds it to the same set. Clients
+       * percent-encode it like any query parameter name. With `in: header`, it cannot be
+       * a header the client or a proxy sets itself: a forbidden request header of the
+       * Fetch standard, such as `Host`, `Content-Length`, `Cookie` or `Origin`, or a
+       * name starting `Proxy-` or `Sec-`, nor `Forwarded` or a name starting
+       * `X-Forwarded-`. Names match in any case.
+       */
+      name: string;
+    }
+
+    /**
+     * Where a client presents one value of a username and password. A request with any
+     * other member fails with a 400.
+     */
+    export interface Username {
+      /**
+       * Where the client presents the value.
+       */
+      in: 'header' | 'query';
+
+      /**
+       * The name of the header or query parameter, as an RFC 9110 `token` (§5.6.2).
+       * Header names are tokens by definition (§5.1). A query parameter name has no
+       * grammar of its own (RFC 3986 §3.4), so IAM holds it to the same set. Clients
+       * percent-encode it like any query parameter name. With `in: header`, it cannot be
+       * a header the client or a proxy sets itself: a forbidden request header of the
+       * Fetch standard, such as `Host`, `Content-Length`, `Cookie` or `Origin`, or a
+       * name starting `Proxy-` or `Sec-`, nor `Forwarded` or a name starting
+       * `X-Forwarded-`. Names match in any case.
+       */
+      name: string;
+    }
+  }
 }
 
 export interface ResourceListParams {
