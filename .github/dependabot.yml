@@ -19,4 +19,4 @@ updates:
         patterns:
           - "*"
     commit-message:
-      prefix: "ci"
+      prefix: "ci(deps)"
