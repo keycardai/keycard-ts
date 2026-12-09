@@ -95,6 +95,12 @@ export interface Resource {
   identifier: string;
 
   /**
+   * JWT header type for credentials minted by the zone issuer. Null uses the default
+   * (at+jwt).
+   */
+  jwt_typ: 'at+jwt' | 'JWT' | null;
+
+  /**
    * Human-readable name
    */
   name: string;

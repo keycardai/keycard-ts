@@ -162,6 +162,12 @@ export interface ResourceCreateParams {
   description?: string | null;
 
   /**
+   * JWT header type for credentials minted by the zone issuer. Null uses the default
+   * (at+jwt).
+   */
+  jwt_typ?: 'at+jwt' | 'JWT' | null;
+
+  /**
    * Entity metadata
    */
   metadata?: ApplicationsAPI.Metadata;
@@ -361,6 +367,12 @@ export interface ResourceUpdateParams {
    * HTML tags (e.g. `<script>`, `<div>`) or control characters.
    */
   identifier?: string;
+
+  /**
+   * Body param: JWT header type for credentials minted by the zone issuer. Null uses
+   * the default (at+jwt).
+   */
+  jwt_typ?: 'at+jwt' | 'JWT' | null;
 
   /**
    * Body param: Entity metadata (set to null or {} to remove metadata)
