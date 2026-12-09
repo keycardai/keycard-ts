@@ -55,6 +55,7 @@ describe('resource providers', () => {
           scope_separator: 'scope_separator',
           scopes_supported: ['string'],
           token_endpoint: 'https://example.com',
+          token_endpoint_auth_methods_supported: ['none'],
           token_response_access_token_pointer: 'token_response_access_token_pointer',
         },
         openid: {
@@ -130,6 +131,7 @@ describe('resource providers', () => {
           scope_separator: 'scope_separator',
           scopes_supported: ['string'],
           token_endpoint: 'https://example.com',
+          token_endpoint_auth_methods_supported: ['none'],
           token_response_access_token_pointer: 'token_response_access_token_pointer',
         },
         openid: {
