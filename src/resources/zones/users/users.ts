@@ -24,7 +24,11 @@ export class Users extends APIResource {
    * Returns details of a specific user by user ID. Use `expand[]=role-assignments`
    * for the user's structured role grants and `expand[]=groups` for the user's group
    * memberships. Role grants are direct only by default, each tagged with `source`;
-   * use `role_source=all` to also include group-inherited.
+   * use `role_source=all` to also include group-inherited. Use
+   * `expand[]=credentials` to include the user's authentication credentials without
+   * inlining providers, or `expand[]=credentials.provider` to also inline the full
+   * identity provider on each federation credential. Both credential expansions are
+   * deprecated: use `GET /zones/{zoneId}/users/{id}/credentials` instead.
    */
   retrieve(id: string, params: UserRetrieveParams, options?: RequestOptions): APIPromise<User> {
     const { zoneId, ...query } = params;
@@ -52,22 +56,25 @@ export class Users extends APIResource {
    * memberships, `expand[]=credentials` to include each user's authentication
    * credentials (each with its `provider_id`), and `expand[]=credentials.provider`
    * to additionally inline the full identity provider on each federation credential.
-   * Filter by exact email via `filter[email]` and by exact identifier via
+   * The `credentials` and `credentials.provider` expansions are deprecated: read a
+   * user's credentials from `GET /zones/{zoneId}/users/{id}/credentials`. Filter by
+   * exact email via `filter[email]` and by exact identifier via
    * `filter[identifier]`; restrict to members of a group via `filter[groups]`
-   * (repeatable, OR'd across values); restrict to users directly granted a role via
+   * (repeatable, OR'd across values); restrict to users granted a role via
    * `filter[role]` (role identifier, repeatable up to 100, OR'd across values;
-   * group-inherited grants do not match); pass `filter[external]=false` for only
-   * users managed in Keycard or `filter[external]=true` for only users provisioned
-   * by an external directory (omit to list both); match exactly on the user's
-   * `subject` and `issuer` via `filter[subject]` and `filter[issuer]` (each
-   * repeatable and OR'd across values; AND'd with each other); search via
-   * `query[email]` / `query[subject]` / `query[]` (substring match, OR'd across
-   * repeated values). `query[]` matches against email and the user's `subject`. Pass
-   * `filter[id]` (repeatable, max 100) to restrict results to a known set of users —
-   * mutually exclusive with `after`/`before` (returns 400 if combined). When
-   * `filter[id]` is set, `limit` is ignored and the response contains every
-   * requested user that exists in the zone, in a single page. IDs not in the zone
-   * are silently omitted.
+   * matches direct grants by default — pass `role_source=group` or `role_source=all`
+   * for group-inherited grants, and `filter[role_scope]=unscoped|scoped` to restrict
+   * by grant scope); pass `filter[external]=false` for only users managed in Keycard
+   * or `filter[external]=true` for only users provisioned by an external directory
+   * (omit to list both); match exactly on the user's `subject` and `issuer` via
+   * `filter[subject]` and `filter[issuer]` (each repeatable and OR'd across values;
+   * AND'd with each other); search via `query[email]` / `query[subject]` / `query[]`
+   * (substring match, OR'd across repeated values). `query[]` matches against email
+   * and the user's `subject`. Pass `filter[id]` (repeatable, max 100) to restrict
+   * results to a known set of users — mutually exclusive with `after`/`before`
+   * (returns 400 if combined). When `filter[id]` is set, `limit` is ignored and the
+   * response contains every requested user that exists in the zone, in a single
+   * page. IDs not in the zone are silently omitted.
    */
   list(
     zoneID: string,
@@ -153,9 +160,11 @@ export interface User {
   authenticated_at?: string;
 
   /**
-   * Authentication credentials for this user, each carrying its identity provider
-   * for federation credentials. Populated only when `expand[]=credentials` is set on
-   * the listing endpoint.
+   * @deprecated Deprecated: read a user's credentials from
+   * `GET /zones/{zoneId}/users/{id}/credentials` instead. Authentication credentials
+   * for this user. Returned by the list and single-user GET endpoints when
+   * `expand[]=credentials` or `expand[]=credentials.provider` is set. The latter
+   * also inlines the identity provider on federation credentials when available.
    */
   credentials?: Array<User.IamUserCredentialFederation | User.IamUserCredentialPassword>;
 
@@ -393,7 +402,12 @@ export interface UserRetrieveParams {
   /**
    * Query param
    */
-  'expand[]'?: 'role-assignments' | 'groups' | Array<'role-assignments' | 'groups'>;
+  'expand[]'?:
+    | 'role-assignments'
+    | 'groups'
+    | 'credentials'
+    | 'credentials.provider'
+    | Array<'role-assignments' | 'groups' | 'credentials' | 'credentials.provider'>;
 
   /**
    * Query param: Selects which grants `expand[]=role-assignments` returns, tagging
@@ -484,10 +498,27 @@ export interface UserListParams {
   'filter[issuer]'?: string | Array<string>;
 
   /**
-   * Restrict to users directly granted this role (by role identifier). Repeatable,
-   * max 100; OR'd across values. Group-inherited grants do not match.
+   * Restricts `filter[role]` and `filter[role][ne]` by grant scope: `unscoped`
+   * matches only unscoped (zone/org-wide) grants; `scoped` matches only scoped
+   * grants. Omit to match both. Requires `filter[role]` or `filter[role][ne]`.
+   */
+  'filter[role_scope]'?: 'unscoped' | 'scoped';
+
+  /**
+   * Restrict to users granted this role (by role identifier). Repeatable, max 100;
+   * OR'd across values. Matches direct grants by default; pass `role_source=group`
+   * or `role_source=all` to include group-inherited grants, and `filter[role_scope]`
+   * to restrict by grant scope.
    */
   'filter[role]'?: string | Array<string>;
+
+  /**
+   * Exclude users granted this role (by role identifier). Repeatable, max 100;
+   * excludes users matching any listed role. Uses the same `role_source` and
+   * `filter[role_scope]` rules as `filter[role]` so `filter[role]=X` and
+   * `filter[role][ne]=X` are exact complements.
+   */
+  'filter[role][ne]'?: string | Array<string>;
 
   /**
    * Filter by exact `subject`. Repeatable; OR'd across values.
@@ -515,9 +546,11 @@ export interface UserListParams {
   'query[subject]'?: string | Array<string>;
 
   /**
-   * Selects which grants `expand[]=role-assignments` returns, tagging each with
-   * `source`: `user` (direct only, the default), `group` (group-inherited only), or
-   * `all` (both direct and group-inherited). Requires `expand[]=role-assignments`.
+   * Selects which grants `expand[]=role-assignments` returns (tagging each with
+   * `source`) and which grants `filter[role]` and `filter[role][ne]` match: `user`
+   * (direct only, the default), `group` (group-inherited only), or `all` (both
+   * direct and group-inherited). Requires `expand[]=role-assignments`,
+   * `filter[role]`, or `filter[role][ne]`.
    */
   role_source?: 'user' | 'group' | 'all';
 
