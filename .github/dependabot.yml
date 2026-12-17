@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "06:00"
+      time: '06:00'
       timezone: Etc/UTC
     cooldown:
       default-days: 7
@@ -13,10 +13,10 @@ updates:
       github-actions:
         applies-to: version-updates
         patterns:
-          - "*"
+          - '*'
       security:
         applies-to: security-updates
         patterns:
-          - "*"
+          - '*'
     commit-message:
-      prefix: "ci(deps)"
+      prefix: 'ci(deps)'
