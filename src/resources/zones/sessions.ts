@@ -19,7 +19,9 @@ export class Sessions extends APIResource {
   }
 
   /**
-   * Revokes an active session
+   * Revokes the target and its federated descendants if their stored status is
+   * active, even after effective expiry. Other stored-active descendants are revoked
+   * if live or marked expired if not.
    */
   update(id: string, params: SessionUpdateParams, options?: RequestOptions): APIPromise<Session> {
     const { zoneId, ...body } = params;
@@ -41,9 +43,10 @@ export class Sessions extends APIResource {
   }
 
   /**
-   * Revokes a session and all its child sessions, including nested descendants,
-   * without deleting their stored records. Revoking an already-revoked session is
-   * idempotent and returns 204 No Content.
+   * Revokes the target and its federated descendants if their stored status is
+   * active, even after effective expiry. Other stored-active descendants are revoked
+   * if live or marked expired if not. Returns 204 even if the target was already
+   * revoked or marked expired.
    */
   delete(id: string, params: SessionDeleteParams, options?: RequestOptions): APIPromise<void> {
     const { zoneId } = params;
