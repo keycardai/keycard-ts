@@ -1,7 +1,6 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../../core/resource';
-import * as UsersRolesAPI from '../users/roles';
 import { APIPromise } from '../../../core/api-promise';
 import { buildHeaders } from '../../../internal/headers';
 import { RequestOptions } from '../../../internal/request-options';
@@ -37,7 +36,7 @@ export class Roles extends APIResource {
     applicationID: string,
     params: RoleAssignParams,
     options?: RequestOptions,
-  ): APIPromise<UsersRolesAPI.RoleAssignment> {
+  ): APIPromise<RoleAssignResponse> {
     const { zoneId, ...body } = params;
     return this._client.post(path`/zones/${zoneId}/applications/${applicationID}/roles`, {
       body,
@@ -60,17 +59,83 @@ export class Roles extends APIResource {
 }
 
 export interface RoleListResponse {
-  items: Array<UsersRolesAPI.RoleAssignment>;
+  items: Array<RoleListResponse.Item>;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: RoleListResponse.Pagination;
 }
 
 export namespace RoleListResponse {
   /**
-   * Cursor-based pagination metadata
+   * Represents a role assigned to a principal within a zone
+   */
+  export interface Item {
+    /**
+     * Unique identifier of the role assignment
+     */
+    id: string;
+
+    /**
+     * Entity creation timestamp
+     */
+    created_at: string;
+
+    /**
+     * ID of the principal the role is assigned to (a user, application, or group ID).
+     */
+    principal_id: string;
+
+    /**
+     * The kind of principal the role is assigned to: `user`, `application`, or
+     * `group`. A role assigned to a `group` is inherited by that group's members.
+     */
+    principal_type: string;
+
+    /**
+     * ID of the assigned role
+     */
+    role_id: string;
+
+    /**
+     * Role identifier: a lowercase slug (letters and digits separated by single
+     * hyphens or underscores), unique per owner type within a zone. Role identifiers
+     * surface in policy evaluation, so the slug restriction keeps them unambiguous in
+     * policy text.
+     */
+    role_identifier: string;
+
+    /**
+     * Owner type of the assigned role. Disambiguates roles that share an identifier
+     * across owner types.
+     */
+    role_owner_type: 'platform' | 'customer';
+
+    /**
+     * Entity update timestamp
+     */
+    updated_at: string;
+
+    /**
+     * Zone this assignment belongs to
+     */
+    zone_id: string;
+
+    /**
+     * The ID of the scoped resource. Null when the assignment is unscoped.
+     */
+    scope_id?: string | null;
+
+    /**
+     * The kind of resource this grant is scoped to (e.g. `zone`). Null when the
+     * assignment is unscoped (applies to the owning zone itself).
+     */
+    scope_type?: string | null;
+  }
+
+  /**
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -84,11 +149,77 @@ export namespace RoleListResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }
+}
+
+/**
+ * Represents a role assigned to a principal within a zone
+ */
+export interface RoleAssignResponse {
+  /**
+   * Unique identifier of the role assignment
+   */
+  id: string;
+
+  /**
+   * Entity creation timestamp
+   */
+  created_at: string;
+
+  /**
+   * ID of the principal the role is assigned to (a user, application, or group ID).
+   */
+  principal_id: string;
+
+  /**
+   * The kind of principal the role is assigned to: `user`, `application`, or
+   * `group`. A role assigned to a `group` is inherited by that group's members.
+   */
+  principal_type: string;
+
+  /**
+   * ID of the assigned role
+   */
+  role_id: string;
+
+  /**
+   * Role identifier: a lowercase slug (letters and digits separated by single
+   * hyphens or underscores), unique per owner type within a zone. Role identifiers
+   * surface in policy evaluation, so the slug restriction keeps them unambiguous in
+   * policy text.
+   */
+  role_identifier: string;
+
+  /**
+   * Owner type of the assigned role. Disambiguates roles that share an identifier
+   * across owner types.
+   */
+  role_owner_type: 'platform' | 'customer';
+
+  /**
+   * Entity update timestamp
+   */
+  updated_at: string;
+
+  /**
+   * Zone this assignment belongs to
+   */
+  zone_id: string;
+
+  /**
+   * The ID of the scoped resource. Null when the assignment is unscoped.
+   */
+  scope_id?: string | null;
+
+  /**
+   * The kind of resource this grant is scoped to (e.g. `zone`). Null when the
+   * assignment is unscoped (applies to the owning zone itself).
+   */
+  scope_type?: string | null;
 }
 
 export interface RoleListParams {
@@ -185,6 +316,7 @@ export interface RoleRevokeParams {
 export declare namespace Roles {
   export {
     type RoleListResponse as RoleListResponse,
+    type RoleAssignResponse as RoleAssignResponse,
     type RoleListParams as RoleListParams,
     type RoleAssignParams as RoleAssignParams,
     type RoleRevokeParams as RoleRevokeParams,

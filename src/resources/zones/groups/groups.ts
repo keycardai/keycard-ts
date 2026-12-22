@@ -12,7 +12,14 @@ import {
   Members,
 } from './members';
 import * as RolesAPI from './roles';
-import { RoleAddParams, RoleListParams, RoleListResponse, RoleRemoveParams, Roles } from './roles';
+import {
+  RoleAddParams,
+  RoleAddResponse,
+  RoleListParams,
+  RoleListResponse,
+  RoleRemoveParams,
+  Roles,
+} from './roles';
 import { APIPromise } from '../../../core/api-promise';
 import { buildHeaders } from '../../../internal/headers';
 import { RequestOptions } from '../../../internal/request-options';
@@ -195,14 +202,14 @@ export interface GroupListResponse {
   items: Array<Group>;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: GroupListResponse.Pagination;
 }
 
 export namespace GroupListResponse {
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -216,8 +223,8 @@ export namespace GroupListResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }
@@ -355,6 +362,7 @@ export declare namespace Groups {
   export {
     Roles as Roles,
     type RoleListResponse as RoleListResponse,
+    type RoleAddResponse as RoleAddResponse,
     type RoleListParams as RoleListParams,
     type RoleAddParams as RoleAddParams,
     type RoleRemoveParams as RoleRemoveParams,

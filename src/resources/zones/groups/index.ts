@@ -24,6 +24,7 @@ export {
 export {
   Roles,
   type RoleListResponse,
+  type RoleAddResponse,
   type RoleListParams,
   type RoleAddParams,
   type RoleRemoveParams,
