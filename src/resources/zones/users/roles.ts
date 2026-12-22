@@ -162,14 +162,14 @@ export interface RoleListResponse {
   items: Array<RoleAssignment>;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: RoleListResponse.Pagination;
 }
 
 export namespace RoleListResponse {
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -183,8 +183,8 @@ export namespace RoleListResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }
@@ -209,14 +209,12 @@ export interface RoleListParams {
   /**
    * Query param
    */
-  'expand[]'?: 'total_count' | Array<'total_count'>;
+  expand?: Array<'total_count'>;
 
   /**
-   * Query param: Restrict results to assignments scoped to this target ID (e.g. a
-   * zone ID). Repeatable, max 100; values are OR'd. Unscoped assignments never
-   * match.
+   * Query param
    */
-  'filter[scope_id]'?: string | Array<string>;
+  'filter[scope_id]'?: Array<string>;
 
   /**
    * Query param: `false` keeps only unscoped assignments (those applying to the zone

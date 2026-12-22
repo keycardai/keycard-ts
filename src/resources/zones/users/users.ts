@@ -611,14 +611,14 @@ export interface UserListResponse {
   items: Array<User>;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: UserListResponse.Pagination;
 }
 
 export namespace UserListResponse {
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -632,8 +632,8 @@ export namespace UserListResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }
@@ -648,12 +648,7 @@ export interface UserRetrieveParams {
   /**
    * Query param
    */
-  'expand[]'?:
-    | 'role-assignments'
-    | 'groups'
-    | 'credentials'
-    | 'credentials.provider'
-    | Array<'role-assignments' | 'groups' | 'credentials' | 'credentials.provider'>;
+  expand?: Array<'role-assignments' | 'groups' | 'credentials' | 'credentials.provider'>;
 
   /**
    * Query param: Selects which grants `expand[]=role-assignments` returns, tagging
@@ -693,7 +688,7 @@ export interface UserListParams {
    */
   before?: string;
 
-  'expand[]'?:
+  expand?: Array<
     | 'total_count'
     | 'session_count'
     | 'grant_count'
@@ -701,20 +696,9 @@ export interface UserListParams {
     | 'groups'
     | 'credentials'
     | 'credentials.provider'
-    | Array<
-        | 'total_count'
-        | 'session_count'
-        | 'grant_count'
-        | 'role-assignments'
-        | 'groups'
-        | 'credentials'
-        | 'credentials.provider'
-      >;
+  >;
 
-  /**
-   * Filter by exact email address
-   */
-  'filter[email]'?: string | Array<string>;
+  'filter[email]'?: Array<string>;
 
   /**
    * Filter by source: `false` for users managed in Keycard, `true` for users
@@ -722,26 +706,13 @@ export interface UserListParams {
    */
   'filter[external]'?: boolean;
 
-  /**
-   * Restrict to members of this group (by group ID). Repeatable; OR'd across values.
-   */
-  'filter[groups]'?: string | Array<string>;
+  'filter[groups]'?: Array<string>;
 
-  /**
-   * Restrict results to users with this publicId. Repeatable, max 100. Mutually
-   * exclusive with after/before.
-   */
-  'filter[id]'?: string | Array<string>;
+  'filter[id]'?: Array<string>;
 
-  /**
-   * Filter by exact user identifier
-   */
-  'filter[identifier]'?: string | Array<string>;
+  'filter[identifier]'?: Array<string>;
 
-  /**
-   * Filter by exact `issuer`. Repeatable; OR'd across values.
-   */
-  'filter[issuer]'?: string | Array<string>;
+  'filter[issuer]'?: Array<string>;
 
   /**
    * Restricts `filter[role]` and `filter[role][ne]` by grant scope: `unscoped`
@@ -750,46 +721,22 @@ export interface UserListParams {
    */
   'filter[role_scope]'?: 'unscoped' | 'scoped';
 
-  /**
-   * Restrict to users granted this role (by role identifier). Repeatable, max 100;
-   * OR'd across values. Matches direct grants by default; pass `role_source=group`
-   * or `role_source=all` to include group-inherited grants, and `filter[role_scope]`
-   * to restrict by grant scope.
-   */
-  'filter[role]'?: string | Array<string>;
+  'filter[role]'?: Array<string>;
 
-  /**
-   * Exclude users granted this role (by role identifier). Repeatable, max 100;
-   * excludes users matching any listed role. Uses the same `role_source` and
-   * `filter[role_scope]` rules as `filter[role]` so `filter[role]=X` and
-   * `filter[role][ne]=X` are exact complements.
-   */
-  'filter[role][ne]'?: string | Array<string>;
+  'filter[role][ne]'?: Array<string>;
 
-  /**
-   * Filter by exact `subject`. Repeatable; OR'd across values.
-   */
-  'filter[subject]'?: string | Array<string>;
+  'filter[subject]'?: Array<string>;
 
   /**
    * Maximum number of items to return
    */
   limit?: number;
 
-  /**
-   * Search across email and the user's `subject` (substring match)
-   */
-  'query[]'?: string | Array<string>;
+  query?: Array<string>;
 
-  /**
-   * Search by email (substring match)
-   */
-  'query[email]'?: string | Array<string>;
+  'query[email]'?: Array<string>;
 
-  /**
-   * Search by the user's `subject` (substring match)
-   */
-  'query[subject]'?: string | Array<string>;
+  'query[subject]'?: Array<string>;
 
   /**
    * Selects which grants `expand[]=role-assignments` returns (tagging each with

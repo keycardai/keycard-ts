@@ -26,7 +26,7 @@ describe('resource users', () => {
   test.skip('retrieve: required and optional params', async () => {
     const response = await client.zones.users.retrieve('id', {
       zoneId: 'zoneId',
-      'expand[]': 'role-assignments',
+      expand: ['role-assignments'],
       role_source: 'user',
     });
   });
@@ -73,21 +73,21 @@ describe('resource users', () => {
         {
           after: 'x',
           before: 'x',
-          'expand[]': 'total_count',
-          'filter[email]': 'dev@stainless.com',
+          expand: ['total_count'],
+          'filter[email]': ['dev@stainless.com'],
           'filter[external]': true,
-          'filter[groups]': 'string',
-          'filter[id]': 'string',
-          'filter[identifier]': 'string',
-          'filter[issuer]': 'string',
+          'filter[groups]': ['string'],
+          'filter[id]': ['string'],
+          'filter[identifier]': ['string'],
+          'filter[issuer]': ['string'],
           'filter[role_scope]': 'unscoped',
-          'filter[role]': 'string',
-          'filter[role][ne]': 'string',
-          'filter[subject]': 'string',
+          'filter[role]': ['string'],
+          'filter[role][ne]': ['string'],
+          'filter[subject]': ['string'],
           limit: 1,
-          'query[]': 'x',
-          'query[email]': 'x',
-          'query[subject]': 'x',
+          query: ['x'],
+          'query[email]': ['x'],
+          'query[subject]': ['x'],
           role_source: 'user',
           sort: '-authenticated_at,\t\r\r \tauthenticated_at,\n\t\ncreated_at',
         },
