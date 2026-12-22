@@ -12,7 +12,14 @@ import {
   Members,
 } from './members';
 import * as RolesAPI from './roles';
-import { RoleAddParams, RoleListParams, RoleListResponse, RoleRemoveParams, Roles } from './roles';
+import {
+  RoleAddParams,
+  RoleAddResponse,
+  RoleListParams,
+  RoleListResponse,
+  RoleRemoveParams,
+  Roles,
+} from './roles';
 import { APIPromise } from '../../../core/api-promise';
 import { buildHeaders } from '../../../internal/headers';
 import { RequestOptions } from '../../../internal/request-options';
@@ -355,6 +362,7 @@ export declare namespace Groups {
   export {
     Roles as Roles,
     type RoleListResponse as RoleListResponse,
+    type RoleAddResponse as RoleAddResponse,
     type RoleListParams as RoleListParams,
     type RoleAddParams as RoleAddParams,
     type RoleRemoveParams as RoleRemoveParams,

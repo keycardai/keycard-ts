@@ -6,6 +6,9 @@ import { buildHeaders } from '../../../internal/headers';
 import { RequestOptions } from '../../../internal/request-options';
 import { path } from '../../../internal/utils/path';
 
+/**
+ * Manage role assignments for users in a zone.
+ */
 export class Roles extends APIResource {
   /**
    * Returns the roles assigned to the specified user within the zone. Use cursor

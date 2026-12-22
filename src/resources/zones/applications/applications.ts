@@ -14,7 +14,14 @@ import {
   Resource,
 } from './dependencies';
 import * as RolesAPI from './roles';
-import { RoleAssignParams, RoleListParams, RoleListResponse, RoleRevokeParams, Roles } from './roles';
+import {
+  RoleAssignParams,
+  RoleAssignResponse,
+  RoleListParams,
+  RoleListResponse,
+  RoleRevokeParams,
+  Roles,
+} from './roles';
 import { APIPromise } from '../../../core/api-promise';
 import { buildHeaders } from '../../../internal/headers';
 import { RequestOptions } from '../../../internal/request-options';
@@ -679,6 +686,7 @@ export declare namespace Applications {
   export {
     Roles as Roles,
     type RoleListResponse as RoleListResponse,
+    type RoleAssignResponse as RoleAssignResponse,
     type RoleListParams as RoleListParams,
     type RoleAssignParams as RoleAssignParams,
     type RoleRevokeParams as RoleRevokeParams,
