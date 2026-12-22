@@ -1,9 +1,9 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../../core/resource';
+import * as ProvidersAPI from './providers';
 import * as UserAgentsAPI from './user-agents';
 import * as ApplicationsAPI from './applications/applications';
-import * as UsersAPI from './users/users';
 import { APIPromise } from '../../core/api-promise';
 import { buildHeaders } from '../../internal/headers';
 import { RequestOptions } from '../../internal/request-options';
@@ -19,7 +19,9 @@ export class Sessions extends APIResource {
   }
 
   /**
-   * Revokes an active session
+   * Revokes the target and its federated descendants if their stored status is
+   * active, even after effective expiry. Other stored-active descendants are revoked
+   * if live or marked expired if not.
    */
   update(id: string, params: SessionUpdateParams, options?: RequestOptions): APIPromise<Session> {
     const { zoneId, ...body } = params;
@@ -41,9 +43,10 @@ export class Sessions extends APIResource {
   }
 
   /**
-   * Revokes a session and all its child sessions, including nested descendants,
-   * without deleting their stored records. Revoking an already-revoked session is
-   * idempotent and returns 204 No Content.
+   * Revokes the target and its federated descendants if their stored status is
+   * active, even after effective expiry. Other stored-active descendants are revoked
+   * if live or marked expired if not. Returns 204 even if the target was already
+   * revoked or marked expired.
    */
   delete(id: string, params: SessionDeleteParams, options?: RequestOptions): APIPromise<void> {
     const { zoneId } = params;
@@ -166,7 +169,7 @@ export namespace Session {
     /**
      * @deprecated An authenticated user entity
      */
-    user?: UsersAPI.User;
+    user?: IamUserSessionType.User;
 
     /**
      * @deprecated A User Agent represents a user agent (browser, desktop app, CLI
@@ -194,6 +197,271 @@ export namespace Session {
        * Name of the initiating application or user agent
        */
       name: string;
+    }
+
+    /**
+     * @deprecated An authenticated user entity
+     */
+    export interface User {
+      /**
+       * Unique identifier of the user
+       */
+      id: string;
+
+      /**
+       * Entity creation timestamp
+       */
+      created_at: string;
+
+      /**
+       * Email address of the user
+       */
+      email: string;
+
+      /**
+       * Whether the email address has been verified
+       */
+      email_verified: boolean;
+
+      /**
+       * Whether the user is synced from an external directory over SCIM. When true the
+       * user is directory-owned: `status` cannot be changed and the user cannot be
+       * deleted through this API while the zone has `external_sync_enabled` set.
+       */
+      external: boolean;
+
+      /**
+       * Zone-scoped user identifier. Defaults to the user's Keycard ID. When the
+       * provider has user_identifier_claim configured, the value is set from that claim
+       * at user creation time.
+       */
+      identifier: string;
+
+      /**
+       * Organization that owns this user
+       */
+      organization_id: string;
+
+      /**
+       * Status of the user. Disabled users cannot authenticate.
+       */
+      status: 'active' | 'disabled';
+
+      /**
+       * Entity update timestamp
+       */
+      updated_at: string;
+
+      /**
+       * Zone this user belongs to
+       */
+      zone_id: string;
+
+      /**
+       * Date when the user was last authenticated
+       */
+      authenticated_at?: string;
+
+      /**
+       * @deprecated Deprecated: read a user's credentials from
+       * `GET /zones/{zoneId}/users/{id}/credentials` instead. Authentication credentials
+       * for this user. Returned by the list and single-user GET endpoints when
+       * `expand[]=credentials` or `expand[]=credentials.provider` is set. The latter
+       * also inlines the identity provider on federation credentials when available.
+       */
+      credentials?: Array<User.IamUserCredentialFederation | User.IamUserCredentialPassword>;
+
+      /**
+       * Delegated-grant count for this user. Populated only when `expand[]=grant_count`
+       * is set on the listing endpoint.
+       */
+      grant_count?: number;
+
+      /**
+       * Groups this user belongs to within the zone. Populated only when
+       * `expand[]=groups` is set on the listing endpoint.
+       */
+      groups?: Array<User.Group>;
+
+      /**
+       * Issuer identifier of the identity provider
+       */
+      issuer?: string;
+
+      /**
+       * Reference to the identity provider. This field is undefined when the source
+       * identity provider is deleted but the user is not deleted.
+       */
+      provider_id?: string;
+
+      /**
+       * Role grants for this user within the zone. Populated only when
+       * `expand[]=role-assignments` is set on the listing endpoint.
+       */
+      role_assignments?: Array<User.RoleAssignment>;
+
+      /**
+       * Session count for this user. Populated only when `expand[]=session_count` is set
+       * on the listing endpoint.
+       */
+      session_count?: number;
+
+      /**
+       * Subject identifier from the identity provider
+       */
+      subject?: string;
+    }
+
+    export namespace User {
+      /**
+       * Federation credential: the user authenticates through an identity provider.
+       */
+      export interface IamUserCredentialFederation {
+        /**
+         * Entity creation timestamp
+         */
+        created_at: string;
+
+        /**
+         * ID of the identity provider backing this credential. `null` when the source
+         * provider has been deleted.
+         */
+        provider_id: string | null;
+
+        type: 'federation';
+
+        /**
+         * Entity update timestamp
+         */
+        updated_at: string;
+
+        /**
+         * Issuer identifier of the identity provider.
+         */
+        issuer?: string;
+
+        /**
+         * A Provider is a system that supplies access to Resources and allows actors
+         * (Users or Applications) to authenticate.
+         */
+        provider?: ProvidersAPI.Provider;
+
+        /**
+         * Subject identifier from the identity provider.
+         */
+        subject?: string;
+      }
+
+      /**
+       * Password credential: the user authenticates with email and password. The email
+       * lives on the user.
+       */
+      export interface IamUserCredentialPassword {
+        /**
+         * Entity creation timestamp
+         */
+        created_at: string;
+
+        type: 'password';
+
+        /**
+         * Entity update timestamp
+         */
+        updated_at: string;
+      }
+
+      /**
+       * A group a user belongs to within a zone.
+       */
+      export interface Group {
+        /**
+         * Unique identifier of the group
+         */
+        id: string;
+
+        /**
+         * Whether the group is synced from an external directory. When true the group is
+         * directory-owned and its membership is read-only; when false it is managed in
+         * Keycard.
+         */
+        external: boolean;
+
+        /**
+         * Issuer of the external directory the group was synced from. `null` for groups
+         * managed in Keycard. Read-only: set by external sync, never by the caller.
+         */
+        external_issuer: string | null;
+
+        /**
+         * Zone-unique slug that policy rules match on.
+         */
+        identifier: string;
+
+        /**
+         * Human-readable group name
+         */
+        name: string;
+      }
+
+      /**
+       * A role granted to a user within a zone.
+       */
+      export interface RoleAssignment {
+        /**
+         * ID of the assigned role
+         */
+        role_id: string;
+
+        /**
+         * Role identifier: a lowercase slug (letters and digits separated by single
+         * hyphens or underscores), unique per owner type within a zone. Role identifiers
+         * surface in policy evaluation, so the slug restriction keeps them unambiguous in
+         * policy text.
+         */
+        role_identifier: string;
+
+        /**
+         * Owner type of the granted role. Disambiguates roles that share an identifier
+         * across owner types.
+         */
+        role_owner_type: 'platform' | 'customer';
+
+        /**
+         * The resource this grant is scoped to, or null when the grant is unscoped
+         * (applies to the owning zone itself).
+         */
+        scope: RoleAssignment.Scope | null;
+
+        /**
+         * The principal that holds this grant: `user` when assigned directly to the user,
+         * or `group` when inherited through group membership.
+         */
+        source: 'user' | 'group';
+
+        /**
+         * ID of the group this grant is inherited from. Present only when `source` is
+         * `group`.
+         */
+        group_id?: string;
+      }
+
+      export namespace RoleAssignment {
+        /**
+         * The resource this grant is scoped to, or null when the grant is unscoped
+         * (applies to the owning zone itself).
+         */
+        export interface Scope {
+          /**
+           * The ID of the scoped resource.
+           */
+          id: string;
+
+          /**
+           * The kind of resource this grant is scoped to (e.g. `zone`).
+           */
+          type: string;
+        }
+      }
     }
   }
 
