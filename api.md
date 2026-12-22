@@ -56,11 +56,12 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/zones/applications/roles.ts">RoleListResponse</a></code>
+- <code><a href="./src/resources/zones/applications/roles.ts">RoleAssignResponse</a></code>
 
 Methods:
 
 - <code title="get /zones/{zoneId}/applications/{applicationId}/roles">client.zones.applications.roles.<a href="./src/resources/zones/applications/roles.ts">list</a>(applicationID, { ...params }) -> RoleListResponse</code>
-- <code title="post /zones/{zoneId}/applications/{applicationId}/roles">client.zones.applications.roles.<a href="./src/resources/zones/applications/roles.ts">assign</a>(applicationID, { ...params }) -> RoleAssignment</code>
+- <code title="post /zones/{zoneId}/applications/{applicationId}/roles">client.zones.applications.roles.<a href="./src/resources/zones/applications/roles.ts">assign</a>(applicationID, { ...params }) -> RoleAssignResponse</code>
 - <code title="delete /zones/{zoneId}/applications/{applicationId}/roles/{roleId}">client.zones.applications.roles.<a href="./src/resources/zones/applications/roles.ts">revoke</a>(roleID, { ...params }) -> void</code>
 
 ## ApplicationCredentials
@@ -237,11 +238,12 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/zones/groups/roles.ts">RoleListResponse</a></code>
+- <code><a href="./src/resources/zones/groups/roles.ts">RoleAddResponse</a></code>
 
 Methods:
 
 - <code title="get /zones/{zoneId}/groups/{groupId}/roles">client.zones.groups.roles.<a href="./src/resources/zones/groups/roles.ts">list</a>(groupID, { ...params }) -> RoleListResponse</code>
-- <code title="post /zones/{zoneId}/groups/{groupId}/roles">client.zones.groups.roles.<a href="./src/resources/zones/groups/roles.ts">add</a>(groupID, { ...params }) -> RoleAssignment</code>
+- <code title="post /zones/{zoneId}/groups/{groupId}/roles">client.zones.groups.roles.<a href="./src/resources/zones/groups/roles.ts">add</a>(groupID, { ...params }) -> RoleAddResponse</code>
 - <code title="delete /zones/{zoneId}/groups/{groupId}/roles/{roleId}">client.zones.groups.roles.<a href="./src/resources/zones/groups/roles.ts">remove</a>(roleID, { ...params }) -> void</code>
 
 ## Secrets

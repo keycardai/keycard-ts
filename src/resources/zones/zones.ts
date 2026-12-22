@@ -643,7 +643,7 @@ export namespace ZoneCreateParams {
       pkce_required?: boolean;
 
       /**
-       * Maximum age of a regular session. Range: 1 hour to 1 year. Default: 90 days.
+       * Maximum age of a regular session. Range: 1 hour to 1 year. Default: 24 hours.
        */
       session_max_lifetime_seconds?: number;
     }
@@ -772,7 +772,7 @@ export namespace ZoneUpdateParams {
       pkce_required?: boolean | null;
 
       /**
-       * Maximum age of a regular session. Range: 1 hour to 1 year. Default: 90 days.
+       * Maximum age of a regular session. Range: 1 hour to 1 year. Default: 24 hours.
        */
       session_max_lifetime_seconds?: number | null;
     }
