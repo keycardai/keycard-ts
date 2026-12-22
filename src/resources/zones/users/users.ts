@@ -165,7 +165,7 @@ export interface User {
    * `expand[]=credentials` or `expand[]=credentials.provider` is set. The latter
    * also inlines the identity provider on federation credentials when available.
    */
-  credentials?: Array<User.UserCredentialFederation | User.UserCredentialPassword>;
+  credentials?: Array<User.IamGoUserCredentialFederation | User.IamGoUserCredentialPassword>;
 
   /**
    * Delegated-grant count for this user. Populated only when `expand[]=grant_count`
@@ -212,7 +212,7 @@ export namespace User {
   /**
    * Federation credential: the user authenticates through an identity provider.
    */
-  export interface UserCredentialFederation {
+  export interface IamGoUserCredentialFederation {
     /**
      * Entity creation timestamp
      */
@@ -240,7 +240,7 @@ export namespace User {
      * A Provider is a system that supplies access to Resources and allows actors
      * (Users or Applications) to authenticate.
      */
-    provider?: UserCredentialFederation.Provider;
+    provider?: IamGoUserCredentialFederation.Provider;
 
     /**
      * Subject identifier from the identity provider.
@@ -248,7 +248,7 @@ export namespace User {
     subject?: string;
   }
 
-  export namespace UserCredentialFederation {
+  export namespace IamGoUserCredentialFederation {
     /**
      * A Provider is a system that supplies access to Resources and allows actors
      * (Users or Applications) to authenticate.
@@ -499,7 +499,7 @@ export namespace User {
    * Password credential: the user authenticates with email and password. The email
    * lives on the user.
    */
-  export interface UserCredentialPassword {
+  export interface IamGoUserCredentialPassword {
     /**
      * Entity creation timestamp
      */
