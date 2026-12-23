@@ -395,14 +395,14 @@ export interface ProviderListResponse {
   page_info: ZonesAPI.PageInfoPagination;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: ProviderListResponse.Pagination;
 }
 
 export namespace ProviderListResponse {
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -416,8 +416,8 @@ export namespace ProviderListResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }

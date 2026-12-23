@@ -6,6 +6,9 @@ import { buildHeaders } from '../../../internal/headers';
 import { RequestOptions } from '../../../internal/request-options';
 import { path } from '../../../internal/utils/path';
 
+/**
+ * Manage role assignments for users in a zone.
+ */
 export class Roles extends APIResource {
   /**
    * Returns the roles assigned to the specified user within the zone. Use cursor
@@ -28,7 +31,7 @@ export class Roles extends APIResource {
    * the org zone may carry a scope, and a `zone` scope must reference a different
    * zone in the same organization.
    */
-  assign(userID: string, params: RoleAssignParams, options?: RequestOptions): APIPromise<RoleAssignment> {
+  assign(userID: string, params: RoleAssignParams, options?: RequestOptions): APIPromise<RoleAssignResponse> {
     const { zoneId, ...body } = params;
     return this._client.post(path`/zones/${zoneId}/users/${userID}/roles`, { body, ...options });
   }
@@ -156,17 +159,47 @@ export interface RoleAssignmentCreate {
 }
 
 export interface RoleListResponse {
-  items: Array<RoleAssignment>;
+  items: Array<RoleListResponse.Item>;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: RoleListResponse.Pagination;
 }
 
 export namespace RoleListResponse {
+  export interface Item {
+    id: string;
+
+    created_at: string;
+
+    principal_id: string;
+
+    principal_type: string;
+
+    role_id: string;
+
+    /**
+     * Role identifier: a lowercase slug (letters and digits separated by single
+     * hyphens or underscores), unique per owner type within a zone. Role identifiers
+     * surface in policy evaluation, so the slug restriction keeps them unambiguous in
+     * policy text.
+     */
+    role_identifier: string;
+
+    role_owner_type: 'platform' | 'customer';
+
+    updated_at: string;
+
+    zone_id: string;
+
+    scope_id?: string | null;
+
+    scope_type?: string | null;
+  }
+
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -180,68 +213,93 @@ export namespace RoleListResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }
 }
 
+export interface RoleAssignResponse {
+  id: string;
+
+  created_at: string;
+
+  principal_id: string;
+
+  principal_type: string;
+
+  role_id: string;
+
+  /**
+   * Role identifier: a lowercase slug (letters and digits separated by single
+   * hyphens or underscores), unique per owner type within a zone. Role identifiers
+   * surface in policy evaluation, so the slug restriction keeps them unambiguous in
+   * policy text.
+   */
+  role_identifier: string;
+
+  role_owner_type: 'platform' | 'customer';
+
+  updated_at: string;
+
+  zone_id: string;
+
+  scope_id?: string | null;
+
+  scope_type?: string | null;
+}
+
 export interface RoleListParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
   /**
-   * Query param: Cursor for forward pagination
+   * Query param
    */
   after?: string;
 
   /**
-   * Query param: Cursor for backward pagination
+   * Query param
    */
   before?: string;
 
   /**
    * Query param
    */
-  'expand[]'?: 'total_count' | Array<'total_count'>;
+  expand?: Array<'total_count'>;
 
   /**
-   * Query param: Restrict results to assignments scoped to this target ID (e.g. a
-   * zone ID). Repeatable, max 100; values are OR'd. Unscoped assignments never
-   * match.
+   * Query param
    */
-  'filter[scope_id]'?: string | Array<string>;
+  'filter[scope_id]'?: Array<string>;
 
   /**
-   * Query param: `false` keeps only unscoped assignments (those applying to the zone
-   * itself, e.g. an org role); `true` keeps only scoped ones. Omit to list both.
+   * Query param
    */
   'filter[scoped]'?: boolean;
 
   /**
-   * Query param: Maximum number of items to return
+   * Query param
    */
   limit?: number;
 }
 
 export interface RoleAssignParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
   /**
-   * Body param: Owner type of the role to assign. Required with role_identifier (an
-   * identifier is unique only per owner type); must be omitted with role_id.
+   * Body param
    */
   owner_type?: 'platform' | 'customer';
 
   /**
-   * Body param: ID of the role to assign. Provide exactly one of role_id or
-   * role_identifier; owner_type must be omitted when role_id is used.
+   * Body param
    */
   role_id?: string;
 
@@ -254,39 +312,34 @@ export interface RoleAssignParams {
   role_identifier?: string;
 
   /**
-   * Body param: The ID of the resource to scope the grant to. Provide together with
-   * scope_type, or omit both for an unscoped assignment. When scope_type is `zone`,
-   * this must reference a different zone in the same organization.
+   * Body param
    */
   scope_id?: string;
 
   /**
-   * Body param: The kind of resource to scope the grant to (e.g. `zone`). Provide
-   * together with scope_id, or omit both for an unscoped assignment (applies to the
-   * owning zone itself). Only platform roles on the org zone may carry a scope.
+   * Body param
    */
   scope_type?: string;
 }
 
 export interface RoleRevokeParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
   /**
-   * Path param: User ID
+   * Path param
    */
   userId: string;
 
   /**
-   * Query param: Scope target of the grant to revoke. Provide together with
-   * scope_type.
+   * Query param
    */
   scope_id?: string;
 
   /**
-   * Query param: Scope kind of the grant to revoke. Provide together with scope_id.
+   * Query param
    */
   scope_type?: string;
 }
@@ -296,6 +349,7 @@ export declare namespace Roles {
     type RoleAssignment as RoleAssignment,
     type RoleAssignmentCreate as RoleAssignmentCreate,
     type RoleListResponse as RoleListResponse,
+    type RoleAssignResponse as RoleAssignResponse,
     type RoleListParams as RoleListParams,
     type RoleAssignParams as RoleAssignParams,
     type RoleRevokeParams as RoleRevokeParams,
