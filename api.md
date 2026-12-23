@@ -161,12 +161,14 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/zones/users/users.ts">User</a></code>
+- <code><a href="./src/resources/zones/users/users.ts">UserRetrieveResponse</a></code>
+- <code><a href="./src/resources/zones/users/users.ts">UserUpdateResponse</a></code>
 - <code><a href="./src/resources/zones/users/users.ts">UserListResponse</a></code>
 
 Methods:
 
-- <code title="get /zones/{zoneId}/users/{id}">client.zones.users.<a href="./src/resources/zones/users/users.ts">retrieve</a>(id, { ...params }) -> User</code>
-- <code title="patch /zones/{zoneId}/users/{id}">client.zones.users.<a href="./src/resources/zones/users/users.ts">update</a>(id, { ...params }) -> User</code>
+- <code title="get /zones/{zoneId}/users/{id}">client.zones.users.<a href="./src/resources/zones/users/users.ts">retrieve</a>(id, { ...params }) -> UserRetrieveResponse</code>
+- <code title="patch /zones/{zoneId}/users/{id}">client.zones.users.<a href="./src/resources/zones/users/users.ts">update</a>(id, { ...params }) -> UserUpdateResponse</code>
 - <code title="get /zones/{zoneId}/users">client.zones.users.<a href="./src/resources/zones/users/users.ts">list</a>(zoneID, { ...params }) -> UserListResponse</code>
 - <code title="delete /zones/{zoneId}/users/{id}">client.zones.users.<a href="./src/resources/zones/users/users.ts">delete</a>(id, { ...params }) -> void</code>
 
@@ -177,11 +179,12 @@ Types:
 - <code><a href="./src/resources/zones/users/roles.ts">RoleAssignment</a></code>
 - <code><a href="./src/resources/zones/users/roles.ts">RoleAssignmentCreate</a></code>
 - <code><a href="./src/resources/zones/users/roles.ts">RoleListResponse</a></code>
+- <code><a href="./src/resources/zones/users/roles.ts">RoleAssignResponse</a></code>
 
 Methods:
 
 - <code title="get /zones/{zoneId}/users/{userId}/roles">client.zones.users.roles.<a href="./src/resources/zones/users/roles.ts">list</a>(userID, { ...params }) -> RoleListResponse</code>
-- <code title="post /zones/{zoneId}/users/{userId}/roles">client.zones.users.roles.<a href="./src/resources/zones/users/roles.ts">assign</a>(userID, { ...params }) -> RoleAssignment</code>
+- <code title="post /zones/{zoneId}/users/{userId}/roles">client.zones.users.roles.<a href="./src/resources/zones/users/roles.ts">assign</a>(userID, { ...params }) -> RoleAssignResponse</code>
 - <code title="delete /zones/{zoneId}/users/{userId}/roles/{roleId}">client.zones.users.roles.<a href="./src/resources/zones/users/roles.ts">revoke</a>(roleID, { ...params }) -> void</code>
 
 ## Roles
