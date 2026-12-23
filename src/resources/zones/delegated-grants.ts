@@ -151,14 +151,14 @@ export interface DelegatedGrantListResponse {
   items: Array<Grant>;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: DelegatedGrantListResponse.Pagination;
 }
 
 export namespace DelegatedGrantListResponse {
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -172,8 +172,8 @@ export namespace DelegatedGrantListResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }
@@ -224,7 +224,10 @@ export interface DelegatedGrantListParams {
   resource_id?: string;
 
   /**
-   * Comma-separated sort fields. Prefix with - for descending. Allowed: created_at
+   * Comma-separated sort fields. Prefix with - for descending. Allowed: created_at,
+   * status. Defaults to -created_at. status sorts active, expired, then revoked
+   * (-status reverses this order). Use status,-created_at to group active grants
+   * first with newest first within each status.
    */
   sort?: string;
 
