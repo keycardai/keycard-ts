@@ -7,6 +7,9 @@ import { buildHeaders } from '../../../internal/headers';
 import { RequestOptions } from '../../../internal/request-options';
 import { path } from '../../../internal/utils/path';
 
+/**
+ * Manage groups, memberships, and group role assignments in zones and organizations.
+ */
 export class Members extends APIResource {
   /**
    * Returns a paginated list of the group's members. Use cursor pagination via
@@ -111,7 +114,7 @@ export namespace MemberListResponse {
 
 export interface MemberListParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
@@ -128,13 +131,12 @@ export interface MemberListParams {
   /**
    * Query param
    */
-  'expand[]'?: 'total_count' | 'user' | Array<'total_count' | 'user'>;
+  expand?: Array<'total_count' | 'user'>;
 
   /**
-   * Query param: Restrict results to the member with this user ID. Repeatable,
-   * max 100. Mutually exclusive with after/before.
+   * Query param: Filter by up to 100 user IDs, without cursors.
    */
-  'filter[id]'?: string | Array<string>;
+  'filter[id]'?: Array<string>;
 
   /**
    * Query param: Maximum number of items to return
@@ -144,12 +146,12 @@ export interface MemberListParams {
   /**
    * Query param: Search members by their user's email or `subject` (substring match)
    */
-  'query[]'?: string | Array<string>;
+  query?: Array<string>;
 }
 
 export interface MemberAddParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
@@ -160,14 +162,8 @@ export interface MemberAddParams {
 }
 
 export interface MemberRemoveParams {
-  /**
-   * Zone ID
-   */
   zoneId: string;
 
-  /**
-   * Group ID
-   */
   groupId: string;
 }
 

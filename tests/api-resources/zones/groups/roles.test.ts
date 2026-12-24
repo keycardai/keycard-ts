@@ -28,9 +28,9 @@ describe('resource roles', () => {
       zoneId: 'zoneId',
       after: 'x',
       before: 'x',
-      'expand[]': 'total_count',
-      'filter[id]': 'string',
-      'filter[scope_id]': 'string',
+      expand: ['total_count'],
+      'filter[id]': ['string'],
+      'filter[scope_id]': ['string'],
       'filter[scoped]': true,
       limit: 1,
     });

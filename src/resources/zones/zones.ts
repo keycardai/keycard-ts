@@ -202,9 +202,7 @@ import {
   UserListParams,
   UserListResponse,
   UserRetrieveParams,
-  UserRetrieveResponse,
   UserUpdateParams,
-  UserUpdateResponse,
   Users,
 } from './users/users';
 import { APIPromise } from '../../core/api-promise';
@@ -956,8 +954,6 @@ export declare namespace Zones {
   export {
     Users as Users,
     type User as User,
-    type UserRetrieveResponse as UserRetrieveResponse,
-    type UserUpdateResponse as UserUpdateResponse,
     type UserListResponse as UserListResponse,
     type UserRetrieveParams as UserRetrieveParams,
     type UserUpdateParams as UserUpdateParams,

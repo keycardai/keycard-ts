@@ -43,7 +43,7 @@ describe('resource groups', () => {
   test.skip('retrieve: required and optional params', async () => {
     const response = await client.zones.groups.retrieve('groupId', {
       zoneId: 'zoneId',
-      'expand[]': 'member_count',
+      expand: ['member_count'],
     });
   });
 
@@ -89,13 +89,13 @@ describe('resource groups', () => {
         {
           after: 'x',
           before: 'x',
-          'expand[]': 'total_count',
-          'filter[external_issuer]': 'string',
+          expand: ['total_count'],
+          'filter[external_issuer]': ['string'],
           'filter[external]': true,
-          'filter[id]': 'string',
-          'filter[identifier]': 'string',
+          'filter[id]': ['string'],
+          'filter[identifier]': ['string'],
           limit: 1,
-          'query[]': 'x',
+          query: ['x'],
           sort: '-identifier,\t\r\r \tidentifier,\n\t\ncreated_at',
         },
         { path: '/_stainless_unknown_path' },

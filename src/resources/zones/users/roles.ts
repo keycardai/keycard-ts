@@ -31,7 +31,7 @@ export class Roles extends APIResource {
    * the org zone may carry a scope, and a `zone` scope must reference a different
    * zone in the same organization.
    */
-  assign(userID: string, params: RoleAssignParams, options?: RequestOptions): APIPromise<RoleAssignResponse> {
+  assign(userID: string, params: RoleAssignParams, options?: RequestOptions): APIPromise<RoleAssignment> {
     const { zoneId, ...body } = params;
     return this._client.post(path`/zones/${zoneId}/users/${userID}/roles`, { body, ...options });
   }
@@ -159,7 +159,7 @@ export interface RoleAssignmentCreate {
 }
 
 export interface RoleListResponse {
-  items: Array<RoleListResponse.Item>;
+  items: Array<RoleAssignment>;
 
   /**
    * Cursor-based pagination metadata returned alongside a list of results
@@ -168,36 +168,6 @@ export interface RoleListResponse {
 }
 
 export namespace RoleListResponse {
-  export interface Item {
-    id: string;
-
-    created_at: string;
-
-    principal_id: string;
-
-    principal_type: string;
-
-    role_id: string;
-
-    /**
-     * Role identifier: a lowercase slug (letters and digits separated by single
-     * hyphens or underscores), unique per owner type within a zone. Role identifiers
-     * surface in policy evaluation, so the slug restriction keeps them unambiguous in
-     * policy text.
-     */
-    role_identifier: string;
-
-    role_owner_type: 'platform' | 'customer';
-
-    updated_at: string;
-
-    zone_id: string;
-
-    scope_id?: string | null;
-
-    scope_type?: string | null;
-  }
-
   /**
    * Cursor-based pagination metadata returned alongside a list of results
    */
@@ -218,36 +188,6 @@ export namespace RoleListResponse {
      */
     total_count?: number;
   }
-}
-
-export interface RoleAssignResponse {
-  id: string;
-
-  created_at: string;
-
-  principal_id: string;
-
-  principal_type: string;
-
-  role_id: string;
-
-  /**
-   * Role identifier: a lowercase slug (letters and digits separated by single
-   * hyphens or underscores), unique per owner type within a zone. Role identifiers
-   * surface in policy evaluation, so the slug restriction keeps them unambiguous in
-   * policy text.
-   */
-  role_identifier: string;
-
-  role_owner_type: 'platform' | 'customer';
-
-  updated_at: string;
-
-  zone_id: string;
-
-  scope_id?: string | null;
-
-  scope_type?: string | null;
 }
 
 export interface RoleListParams {
@@ -294,12 +234,14 @@ export interface RoleAssignParams {
   zoneId: string;
 
   /**
-   * Body param
+   * Body param: Owner type of the role to assign. Required with role_identifier (an
+   * identifier is unique only per owner type); must be omitted with role_id.
    */
   owner_type?: 'platform' | 'customer';
 
   /**
-   * Body param
+   * Body param: ID of the role to assign. Provide exactly one of role_id or
+   * role_identifier; owner_type must be omitted when role_id is used.
    */
   role_id?: string;
 
@@ -312,12 +254,16 @@ export interface RoleAssignParams {
   role_identifier?: string;
 
   /**
-   * Body param
+   * Body param: The ID of the resource to scope the grant to. Provide together with
+   * scope_type, or omit both for an unscoped assignment. When scope_type is `zone`,
+   * this must reference a different zone in the same organization.
    */
   scope_id?: string;
 
   /**
-   * Body param
+   * Body param: The kind of resource to scope the grant to (e.g. `zone`). Provide
+   * together with scope_id, or omit both for an unscoped assignment (applies to the
+   * owning zone itself). Only platform roles on the org zone may carry a scope.
    */
   scope_type?: string;
 }
@@ -349,7 +295,6 @@ export declare namespace Roles {
     type RoleAssignment as RoleAssignment,
     type RoleAssignmentCreate as RoleAssignmentCreate,
     type RoleListResponse as RoleListResponse,
-    type RoleAssignResponse as RoleAssignResponse,
     type RoleListParams as RoleListParams,
     type RoleAssignParams as RoleAssignParams,
     type RoleRevokeParams as RoleRevokeParams,

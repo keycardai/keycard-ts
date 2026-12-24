@@ -181,8 +181,6 @@ export {
 export {
   Users,
   type User,
-  type UserRetrieveResponse,
-  type UserUpdateResponse,
   type UserListResponse,
   type UserRetrieveParams,
   type UserUpdateParams,

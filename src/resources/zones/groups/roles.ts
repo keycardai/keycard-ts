@@ -7,6 +7,9 @@ import { buildHeaders } from '../../../internal/headers';
 import { RequestOptions } from '../../../internal/request-options';
 import { path } from '../../../internal/utils/path';
 
+/**
+ * Manage groups, memberships, and group role assignments in zones and organizations.
+ */
 export class Roles extends APIResource {
   /**
    * Returns the roles assigned to the group. Members inherit these roles. Returns
@@ -88,7 +91,7 @@ export namespace RoleListResponse {
 
 export interface RoleListParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
@@ -105,20 +108,20 @@ export interface RoleListParams {
   /**
    * Query param
    */
-  'expand[]'?: 'total_count' | Array<'total_count'>;
+  expand?: Array<'total_count'>;
 
   /**
    * Query param: Restrict results to the role assignment with this ID. Repeatable,
    * max 100. Mutually exclusive with after/before.
    */
-  'filter[id]'?: string | Array<string>;
+  'filter[id]'?: Array<string>;
 
   /**
    * Query param: Restrict results to assignments scoped to this target ID (e.g. a
    * zone ID). Repeatable, max 100; values are OR'd. Unscoped assignments never
    * match.
    */
-  'filter[scope_id]'?: string | Array<string>;
+  'filter[scope_id]'?: Array<string>;
 
   /**
    * Query param: `false` keeps only unscoped assignments (those applying to the zone
@@ -134,7 +137,7 @@ export interface RoleListParams {
 
 export interface RoleAddParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
@@ -175,12 +178,12 @@ export interface RoleAddParams {
 
 export interface RoleRemoveParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
   /**
-   * Path param: Group ID
+   * Path param
    */
   groupId: string;
 
