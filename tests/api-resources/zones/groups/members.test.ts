@@ -28,10 +28,10 @@ describe('resource members', () => {
       zoneId: 'zoneId',
       after: 'x',
       before: 'x',
-      'expand[]': 'total_count',
-      'filter[id]': 'string',
+      expand: ['total_count'],
+      'filter[id]': ['string'],
       limit: 1,
-      'query[]': 'x',
+      query: ['x'],
     });
   });
 

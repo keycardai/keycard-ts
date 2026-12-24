@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.26.0](https://github.com/keycardai/keycard-ts/compare/v0.25.0...v0.26.0) (2026-12-01)
+
+
+### Features
+
+* **organizations:** add invitation resend and delivery metadata ([5c02638](https://github.com/keycardai/keycard-ts/commit/5c02638a36b6003e251566cef727a3c3aea33684))
+* **zones:** add policy bindings and metrics, policy validation and evaluation, and zone providers ([5c02638](https://github.com/keycardai/keycard-ts/commit/5c02638a36b6003e251566cef727a3c3aea33684))
+* **zones:** add policy drafts, policy-set cloning, drafts, and manifests ([5c02638](https://github.com/keycardai/keycard-ts/commit/5c02638a36b6003e251566cef727a3c3aea33684))
+
+
+### Bug Fixes
+
+* restore retryAfterMillis export and PolicySetWithBinding.Binding (CX-1609) ([5c02638](https://github.com/keycardai/keycard-ts/commit/5c02638a36b6003e251566cef727a3c3aea33684))
+
+
+### Chores
+
+* add CODEOWNERS ([#49](https://github.com/keycardai/keycard-ts/issues/49)) ([659912e](https://github.com/keycardai/keycard-ts/commit/659912e8abe4b9eb7b566744c6710860b3e3559b))
+* record Stainless generation base for stlc tracking ([#52](https://github.com/keycardai/keycard-ts/issues/52)) ([0195b99](https://github.com/keycardai/keycard-ts/commit/0195b99c1dcbe019975bd49d315a6a7bc67be8d6))
+* **stainless:** refresh openapi.yml from api/openapi.yaml ([e2f6aec](https://github.com/keycardai/keycard-ts/commit/e2f6aec606138aba8e28b63b8e222249e853239c))
+
 ## [0.25.0](https://github.com/keycardai/keycard-ts/compare/v0.24.0...v0.25.0) (2026-11-19)
 
 

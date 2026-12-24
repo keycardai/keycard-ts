@@ -246,14 +246,14 @@ export interface ApplicationCredentialListResponse {
   page_info: ZonesAPI.PageInfoPagination;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: ApplicationCredentialListResponse.Pagination;
 }
 
 export namespace ApplicationCredentialListResponse {
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -267,8 +267,8 @@ export namespace ApplicationCredentialListResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }
@@ -315,8 +315,10 @@ export declare namespace ApplicationCredentialCreateParams {
     subject?: string;
 
     /**
-     * Credential behavior version. Immutable. Defaults to 1 when omitted. A version 2
-     * credential's identifier is its ID, which the workload sends as client_id.
+     * Credential behavior version. Immutable. Version 1 is deprecated, as is omitting
+     * this field, which defaults to version 1. Explicitly set version to 2 for new
+     * credentials. A version 2 credential's identifier is its ID, which the workload
+     * sends as client_id.
      */
     version?: 1 | 2;
   }

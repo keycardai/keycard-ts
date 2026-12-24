@@ -261,14 +261,14 @@ export interface ApplicationListResponse {
   page_info: ZonesAPI.PageInfoPagination;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: ApplicationListResponse.Pagination;
 }
 
 export namespace ApplicationListResponse {
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -282,8 +282,8 @@ export namespace ApplicationListResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }
@@ -298,14 +298,14 @@ export interface ApplicationListCredentialsResponse {
   page_info: ZonesAPI.PageInfoPagination;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: ApplicationListCredentialsResponse.Pagination;
 }
 
 export namespace ApplicationListCredentialsResponse {
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -319,8 +319,8 @@ export namespace ApplicationListCredentialsResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }
@@ -330,14 +330,14 @@ export interface ApplicationListResourcesResponse {
   items: Array<DependenciesAPI.Resource>;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: ApplicationListResourcesResponse.Pagination;
 }
 
 export namespace ApplicationListResourcesResponse {
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -351,8 +351,8 @@ export namespace ApplicationListResourcesResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }
