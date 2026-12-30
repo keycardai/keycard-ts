@@ -68,7 +68,9 @@ export class Versions extends APIResource {
   }
 
   /**
-   * Set active=true to bind this version as the active zone policy set.
+   * Set `active: true` to bind this version as the active zone policy set. This
+   * requires `policy_set_bindings:activate` permission in addition to the route's
+   * `policy_set_versions:update` permission.
    */
   update(
     versionID: string,
