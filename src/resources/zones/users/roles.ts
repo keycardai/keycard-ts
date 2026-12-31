@@ -6,6 +6,9 @@ import { buildHeaders } from '../../../internal/headers';
 import { RequestOptions } from '../../../internal/request-options';
 import { path } from '../../../internal/utils/path';
 
+/**
+ * Manage role assignments for users in a zone.
+ */
 export class Roles extends APIResource {
   /**
    * Returns the roles assigned to the specified user within the zone. Use cursor
@@ -159,14 +162,14 @@ export interface RoleListResponse {
   items: Array<RoleAssignment>;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: RoleListResponse.Pagination;
 }
 
 export namespace RoleListResponse {
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -180,8 +183,8 @@ export namespace RoleListResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }
@@ -189,47 +192,44 @@ export namespace RoleListResponse {
 
 export interface RoleListParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
   /**
-   * Query param: Cursor for forward pagination
+   * Query param
    */
   after?: string;
 
   /**
-   * Query param: Cursor for backward pagination
+   * Query param
    */
   before?: string;
 
   /**
    * Query param
    */
-  'expand[]'?: 'total_count' | Array<'total_count'>;
+  expand?: Array<'total_count'>;
 
   /**
-   * Query param: Restrict results to assignments scoped to this target ID (e.g. a
-   * zone ID). Repeatable, max 100; values are OR'd. Unscoped assignments never
-   * match.
+   * Query param
    */
-  'filter[scope_id]'?: string | Array<string>;
+  'filter[scope_id]'?: Array<string>;
 
   /**
-   * Query param: `false` keeps only unscoped assignments (those applying to the zone
-   * itself, e.g. an org role); `true` keeps only scoped ones. Omit to list both.
+   * Query param
    */
   'filter[scoped]'?: boolean;
 
   /**
-   * Query param: Maximum number of items to return
+   * Query param
    */
   limit?: number;
 }
 
 export interface RoleAssignParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
@@ -270,23 +270,22 @@ export interface RoleAssignParams {
 
 export interface RoleRevokeParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
   /**
-   * Path param: User ID
+   * Path param
    */
   userId: string;
 
   /**
-   * Query param: Scope target of the grant to revoke. Provide together with
-   * scope_type.
+   * Query param
    */
   scope_id?: string;
 
   /**
-   * Query param: Scope kind of the grant to revoke. Provide together with scope_id.
+   * Query param
    */
   scope_type?: string;
 }

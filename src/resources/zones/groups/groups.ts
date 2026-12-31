@@ -18,6 +18,9 @@ import { buildHeaders } from '../../../internal/headers';
 import { RequestOptions } from '../../../internal/request-options';
 import { path } from '../../../internal/utils/path';
 
+/**
+ * Manage groups, memberships, and group role assignments in zones and organizations.
+ */
 export class Groups extends APIResource {
   members: MembersAPI.Members = new MembersAPI.Members(this._client);
   roles: RolesAPI.Roles = new RolesAPI.Roles(this._client);
@@ -195,14 +198,14 @@ export interface GroupListResponse {
   items: Array<Group>;
 
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   pagination: GroupListResponse.Pagination;
 }
 
 export namespace GroupListResponse {
   /**
-   * Cursor-based pagination metadata
+   * Cursor-based pagination metadata returned alongside a list of results
    */
   export interface Pagination {
     /**
@@ -216,8 +219,8 @@ export namespace GroupListResponse {
     before_cursor: string | null;
 
     /**
-     * Total number of items matching the query. Only included when
-     * expand[]=total_count is requested.
+     * Total number of items across all pages. Only present when the request includes
+     * ?expand[]=total_count.
      */
     total_count?: number;
   }
@@ -238,19 +241,19 @@ export interface GroupCreateParams {
 
 export interface GroupRetrieveParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
   /**
    * Query param
    */
-  'expand[]'?: 'member_count' | 'roles' | Array<'member_count' | 'roles'>;
+  expand?: Array<'member_count' | 'roles'>;
 }
 
 export interface GroupUpdateParams {
   /**
-   * Path param: Zone ID
+   * Path param
    */
   zoneId: string;
 
@@ -276,14 +279,14 @@ export interface GroupListParams {
    */
   before?: string;
 
-  'expand[]'?: 'total_count' | 'member_count' | 'roles' | Array<'total_count' | 'member_count' | 'roles'>;
+  expand?: Array<'total_count' | 'member_count' | 'roles'>;
 
   /**
    * Filter by exact `external_issuer`: the issuer of the external directory the
    * group was synced from. Groups managed in Keycard have no `external_issuer` and
    * never match.
    */
-  'filter[external_issuer]'?: string | Array<string>;
+  'filter[external_issuer]'?: Array<string>;
 
   /**
    * Filter by source: `false` for groups managed in Keycard, `true` for groups
@@ -295,12 +298,12 @@ export interface GroupListParams {
    * Restrict results to groups with this ID. Repeatable, max 100. Mutually exclusive
    * with after/before.
    */
-  'filter[id]'?: string | Array<string>;
+  'filter[id]'?: Array<string>;
 
   /**
    * Filter by exact group identifier
    */
-  'filter[identifier]'?: string | Array<string>;
+  'filter[identifier]'?: Array<string>;
 
   /**
    * Maximum number of items to return
@@ -310,7 +313,7 @@ export interface GroupListParams {
   /**
    * Search across name and identifier (substring match)
    */
-  'query[]'?: string | Array<string>;
+  query?: Array<string>;
 
   /**
    * Comma-separated sort fields. Prefix with - for descending. Allowed: created_at,
@@ -320,9 +323,6 @@ export interface GroupListParams {
 }
 
 export interface GroupDeleteParams {
-  /**
-   * Zone ID
-   */
   zoneId: string;
 }
 
